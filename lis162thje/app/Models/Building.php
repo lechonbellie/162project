@@ -14,7 +14,7 @@ class Building extends Model
         'building_name',
         'building_type',
         'latitude',
-        'longtitude',
+        'longitude',
         'description',
     ];
 

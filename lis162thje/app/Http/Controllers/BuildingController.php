@@ -93,7 +93,7 @@ class BuildingController extends Controller
 
         $building->delete();
 
-        return redirect()->route('buildings'.index)
+        return redirect()->route('buildings.index')
             ->with('success', 'Building deleted successfully!');
 
     }
