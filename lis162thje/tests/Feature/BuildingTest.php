@@ -22,16 +22,60 @@ class BuildingTest extends TestCase
         ], $overrides));
     }
 
-    public function test_guests_are_redirected_to_login(): void
+    public function test_guests_can_view_the_list_but_not_edit(): void
     {
-        $this->get('/buildings')->assertRedirect('/login');
+        $building = $this->makeBuilding();
+
+        $this->get('/buildings')
+            ->assertOk()
+            ->assertSee('Main Library')
+            ->assertSee('Log in')
+            ->assertDontSee('Add Building')
+            ->assertDontSee(route('buildings.edit', $building), false);
+
+        $this->get('/buildings/create')->assertRedirect('/login');
+        $this->post('/buildings', ['building_name' => 'X'])->assertRedirect('/login');
+        $this->delete("/buildings/{$building->id}")->assertRedirect('/login');
+        $this->assertNotSoftDeleted($building);
+    }
+
+    public function test_normal_users_can_view_but_not_edit(): void
+    {
+        $user = User::factory()->create();
+        $building = $this->makeBuilding();
+
+        $this->actingAs($user)->get('/buildings')
+            ->assertOk()
+            ->assertSee('Main Library')
+            ->assertDontSee('Add Building')
+            ->assertDontSee(route('buildings.edit', $building), false);
+
+        $this->actingAs($user)->get('/buildings/create')->assertForbidden();
+        $this->actingAs($user)->post('/buildings', ['building_name' => 'X'])->assertForbidden();
+        $this->actingAs($user)->get("/buildings/{$building->id}/edit")->assertForbidden();
+        $this->actingAs($user)->put("/buildings/{$building->id}", ['building_name' => 'X'])->assertForbidden();
+        $this->actingAs($user)->delete("/buildings/{$building->id}")->assertForbidden();
+
+        $this->assertDatabaseMissing('buildings', ['building_name' => 'X']);
+        $this->assertNotSoftDeleted($building);
+    }
+
+    public function test_admins_see_edit_controls(): void
+    {
+        $building = $this->makeBuilding();
+
+        $this->actingAs(User::factory()->admin()->create())->get('/buildings')
+            ->assertOk()
+            ->assertSee('Add Building')
+            ->assertSee(route('buildings.edit', $building), false)
+            ->assertSee('Admin');
     }
 
     public function test_index_uses_app_layout_and_lists_buildings(): void
     {
         $this->makeBuilding();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->get('/buildings')
             ->assertOk()
             ->assertSee('Main Library')
@@ -41,7 +85,7 @@ class BuildingTest extends TestCase
 
     public function test_create_and_edit_pages_render(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $building = $this->makeBuilding();
 
         $this->actingAs($user)->get('/buildings/create')->assertOk()->assertSee('Add Building');
@@ -50,7 +94,7 @@ class BuildingTest extends TestCase
 
     public function test_building_can_be_created_with_coordinates(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->post('/buildings', [
                 'building_name' => 'Science Hall',
                 'latitude' => '14.65',
@@ -66,7 +110,7 @@ class BuildingTest extends TestCase
 
     public function test_success_message_is_displayed_after_redirect(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->followingRedirects()
             ->post('/buildings', ['building_name' => 'Gym'])
             ->assertOk()
@@ -75,7 +119,7 @@ class BuildingTest extends TestCase
 
     public function test_validation_errors_are_shown_and_input_is_kept(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->from('/buildings/create')
             ->followingRedirects()
             ->post('/buildings', ['building_name' => '', 'building_type' => 'Dormitory'])
@@ -88,7 +132,7 @@ class BuildingTest extends TestCase
     {
         $building = $this->makeBuilding();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->put("/buildings/{$building->id}", ['building_name' => 'Renamed', 'building_type' => ''])
             ->assertRedirect('/buildings')
             ->assertSessionHasNoErrors();
@@ -101,7 +145,7 @@ class BuildingTest extends TestCase
     {
         $building = $this->makeBuilding();
 
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->admin()->create())
             ->delete("/buildings/{$building->id}")
             ->assertRedirect('/buildings')
             ->assertSessionHas('success');

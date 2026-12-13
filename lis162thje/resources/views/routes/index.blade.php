@@ -4,10 +4,12 @@
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 {{ __('Routes') }}
             </h2>
+            @can('admin')
             <a href="{{ route('routes.create') }}"
                 class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
                 {{ __('Add Route') }}
             </a>
+            @endcan
         </div>
     </x-slot>
 
@@ -17,7 +19,9 @@
                 @if ($routes->isEmpty())
                     <div class="p-6 text-gray-600 dark:text-gray-400">
                         {{ __('No routes yet.') }}
-                        <a href="{{ route('routes.create') }}" class="underline hover:text-gray-900 dark:hover:text-gray-100">{{ __('Add the first one') }}</a>.
+                        @can('admin')
+                            <a href="{{ route('routes.create') }}" class="underline hover:text-gray-900 dark:hover:text-gray-100">{{ __('Add the first one') }}</a>.
+                        @endcan
                     </div>
                 @else
                     <div class="overflow-x-auto">
@@ -28,7 +32,9 @@
                                     <th scope="col" class="px-6 py-3">{{ __('Type') }}</th>
                                     <th scope="col" class="px-6 py-3">{{ __('Stops') }}</th>
                                     <th scope="col" class="px-6 py-3">{{ __('Description') }}</th>
+                                    @can('admin')
                                     <th scope="col" class="px-6 py-3"><span class="sr-only">{{ __('Actions') }}</span></th>
+                                    @endcan
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-900 dark:text-gray-100">
@@ -40,6 +46,7 @@
                                         <td class="px-6 py-4">{{ $route->route_type ?: '—' }}</td>
                                         <td class="px-6 py-4 tabular-nums">{{ $route->stops->count() }}</td>
                                         <td class="px-6 py-4 text-gray-600 dark:text-gray-400">{{ \Illuminate\Support\Str::limit($route->description, 80) ?: '—' }}</td>
+                                        @can('admin')
                                         <td class="px-6 py-4 text-right whitespace-nowrap">
                                             <a href="{{ route('routes.edit', $route) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('Edit') }}</a>
                                             <form method="POST" action="{{ route('routes.destroy', $route) }}" class="inline ms-4"
@@ -49,6 +56,7 @@
                                                 <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">{{ __('Delete') }}</button>
                                             </form>
                                         </td>
+                                        @endcan
                                     </tr>
                                 @endforeach
                             </tbody>
