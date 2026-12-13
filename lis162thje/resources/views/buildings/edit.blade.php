@@ -1,44 +1,27 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            {{ __('Edit Building') }}: {{ $building->building_name }}
+        </h2>
+    </x-slot>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Edit Building</title>
-</head>
-<body>
-    <h1>Edit Building</h1>
+    <div class="py-12">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="p-6 bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <form method="POST" action="{{ route('buildings.update', $building) }}" class="space-y-6">
+                    @csrf
+                    @method('PUT')
 
-    <form action="{{ route('buildings.update', $building->id) }}" method="POST">
-        @csrf
-        @method('PUT')
+                    @include('buildings._form', ['building' => $building])
 
-        <label>Building Name:</label>
-        <input type="text" name="building_name"
-            value="{{ old('building_name', $building->building_name) }}" required>
-        <br><br>
-
-        <label>Building Type:</label>
-        <input type="text" name="building_type"
-            value="{{ old('building_type', $building->building_type) }}" required>
-        <br><br>
-
-        <label>Latitude:</label>
-        <input type="text" name="latitude"
-            value="{{ old('latitude', $building->latitude) }}">
-        <br><br>
-
-        <label>Longitude:</label>
-        <input type="text" name="longitude"
-            value="{{ old('longitude', $building->longitude) }}">
-        <br><br>
-
-        <label>Description:</label>
-        <textarea name="description">{{ old('description', $building->description) }}</textarea>
-        <br><br>
-
-        <button type="submit">Update Building</button>
-    </form>
-
-    <br>
-    <a href="{{ route('buildings.index') }}">Back to Buildings List</a>
-</body>
-</html>
+                    <div class="flex items-center gap-4">
+                        <x-primary-button>{{ __('Update Building') }}</x-primary-button>
+                        <a href="{{ route('buildings.index') }}" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 underline">
+                            {{ __('Cancel') }}
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

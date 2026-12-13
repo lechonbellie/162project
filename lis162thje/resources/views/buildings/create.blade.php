@@ -1,41 +1,26 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+            {{ __('Add Building') }}
+        </h2>
+    </x-slot>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Building</title>
-</head>
-<body>
+    <div class="py-12">
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="p-6 bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <form method="POST" action="{{ route('buildings.store') }}" class="space-y-6">
+                    @csrf
 
-    <h1>Add New Building</h1>
+                    @include('buildings._form', ['building' => null])
 
-    <form action="{{ route('buildings.store') }}" method="POST">
-        @csrf
-
-        <label>Building Name:</label><br>
-        <input type="text" name="building_name" required>
-        <br><br>
-
-        <label>Building Type:</label><br>
-        <input type="text" name="building_type">
-        <br><br>
-
-        <label>Latitude:</label><br>
-        <input type="text" name="latitude">
-        <br><br>
-
-        <label>Longitude:</label><br>
-        <input type="text" name="longitude">
-        <br><br>
-
-        <label>Description:</label><br>
-        <textarea name="description"></textarea>
-        <br><br>
-
-        <button type="submit">Save Building</button>
-    </form>
-
-    <br>
-    <a href="{{ route('buildings.index') }}">Back to Buildings List</a>
-
-</body>
-</html>
+                    <div class="flex items-center gap-4">
+                        <x-primary-button>{{ __('Save Building') }}</x-primary-button>
+                        <a href="{{ route('buildings.index') }}" class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 underline">
+                            {{ __('Cancel') }}
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
