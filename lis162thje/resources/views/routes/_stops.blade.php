@@ -29,9 +29,14 @@
                             @empty
                                 <span class="italic">{{ __('no buildings linked yet') }}</span>
                                 @can('admin')
-                                    · <a href="{{ route('stops.stop-distances.create', $stop) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('add walking distance') }}</a>
+                                    · <a href="{{ route('stops.edit', $stop) }}#walkable-buildings" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('add walkable buildings') }}</a>
                                 @endcan
                             @endforelse
+                            @if ($stop->stopDistances->isNotEmpty())
+                                @can('admin')
+                                    · <a href="{{ route('stops.edit', $stop) }}#walkable-buildings" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('edit walkable buildings') }}</a>
+                                @endcan
+                            @endif
                         </p>
                     </div>
                     @can('admin')

@@ -40,7 +40,14 @@
             </div>
 
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                <h3 class="px-6 pt-6 text-lg font-medium text-gray-900 dark:text-gray-100">{{ __('How to get here') }}</h3>
+                <div class="flex items-center justify-between px-6 pt-6">
+                    <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100">{{ __('How to get here') }}</h3>
+                    @can('admin')
+                        <a href="{{ route('buildings.stop-distances.create', $building) }}" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
+                            {{ __('+ Add nearby stop') }}
+                        </a>
+                    @endcan
+                </div>
                 <p class="px-6 mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('Stops within walking distance, nearest first.') }}</p>
 
                 @if ($building->stopDistances->isEmpty())
@@ -54,6 +61,9 @@
                                     <th scope="col" class="px-6 py-3">{{ __('Route') }}</th>
                                     <th scope="col" class="px-6 py-3 text-right">{{ __('Walking distance') }}</th>
                                     <th scope="col" class="px-6 py-3 text-right">{{ __('Walking time') }}</th>
+                                    @can('admin')
+                                        <th scope="col" class="px-6 py-3"><span class="sr-only">{{ __('Actions') }}</span></th>
+                                    @endcan
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-900 dark:text-gray-100">
@@ -70,6 +80,18 @@
                                         </td>
                                         <td class="px-6 py-4 text-right tabular-nums">{{ rtrim(rtrim(number_format($distance->walking_distance_m, 2), '0'), '.') }} m</td>
                                         <td class="px-6 py-4 text-right tabular-nums">{{ $distance->walking_time_minutes !== null ? $distance->walking_time_minutes.' min' : '—' }}</td>
+                                        @can('admin')
+                                            <td class="px-6 py-4 text-right whitespace-nowrap">
+                                                <a href="{{ route('stop-distances.edit', [$distance, 'from' => 'building']) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ __('Edit') }}</a>
+                                                <form method="POST" action="{{ route('stop-distances.destroy', $distance) }}" class="inline ms-4"
+                                                    onsubmit="return confirm('Remove the walking distance from {{ addslashes($distance->stop->stop_name) }}?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="from" value="building">
+                                                    <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">{{ __('Delete') }}</button>
+                                                </form>
+                                            </td>
+                                        @endcan
                                     </tr>
                                 @endforeach
                             </tbody>

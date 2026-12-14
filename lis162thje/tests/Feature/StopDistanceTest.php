@@ -161,4 +161,87 @@ class StopDistanceTest extends TestCase
 
         $this->assertEquals(100, (float) $distance->fresh()->walking_distance_m);
     }
+
+    public function test_admin_can_link_a_stop_from_the_building_page(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $other = Route::create(['route_name' => 'Toki', 'route_type' => 'Shuttle']);
+        $linked = $other->stops()->create(['stop_name' => 'Already Linked', 'stop_order' => 1]);
+        $linked->stopDistances()->create(['building_id' => $this->building->id, 'walking_distance_m' => 300]);
+
+        $this->actingAs($admin)
+            ->get("/buildings/{$this->building->id}")
+            ->assertOk()
+            ->assertSee('+ Add nearby stop')
+            ->assertSee("/stop-distances/{$linked->stopDistances->first()->id}/edit?from=building", false);
+
+        // Stops are grouped by route, and ones already linked are not offered.
+        $this->actingAs($admin)
+            ->get("/buildings/{$this->building->id}/stop-distances/create")
+            ->assertOk()
+            ->assertSee('Ikot')
+            ->assertSee('Main Gate')
+            ->assertDontSee('Already Linked');
+
+        $this->actingAs($admin)
+            ->post("/buildings/{$this->building->id}/stop-distances", [
+                'stop_id' => $this->stop->id,
+                'walking_distance_m' => '120',
+                'walking_time_minutes' => '2',
+            ])
+            ->assertRedirect("/buildings/{$this->building->id}")
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('stop_distances', [
+            'stop_id' => $this->stop->id,
+            'building_id' => $this->building->id,
+            'walking_time_minutes' => 2,
+        ]);
+
+        // Linking the same stop twice is rejected.
+        $this->actingAs($admin)
+            ->post("/buildings/{$this->building->id}/stop-distances", [
+                'stop_id' => $this->stop->id,
+                'walking_distance_m' => '50',
+            ])
+            ->assertSessionHasErrors(['stop_id' => 'That stop already has a walking distance to this building.']);
+    }
+
+    public function test_edits_started_from_the_building_page_return_there(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $distance = $this->stop->stopDistances()->create(['building_id' => $this->building->id, 'walking_distance_m' => 100]);
+
+        $this->actingAs($admin)
+            ->get("/stop-distances/{$distance->id}/edit?from=building")
+            ->assertOk()
+            ->assertSee('name="from" value="building"', false);
+
+        $this->actingAs($admin)
+            ->put("/stop-distances/{$distance->id}", [
+                'building_id' => $this->building->id,
+                'walking_distance_m' => '80',
+                'from' => 'building',
+            ])
+            ->assertRedirect("/buildings/{$this->building->id}");
+
+        $this->actingAs($admin)
+            ->delete("/stop-distances/{$distance->id}", ['from' => 'building'])
+            ->assertRedirect("/buildings/{$this->building->id}");
+
+        $this->assertModelMissing($distance);
+    }
+
+    public function test_normal_users_cannot_link_stops_from_a_building(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get("/buildings/{$this->building->id}")->assertDontSee('+ Add nearby stop');
+        $this->actingAs($user)->get("/buildings/{$this->building->id}/stop-distances/create")->assertForbidden();
+        $this->actingAs($user)->post("/buildings/{$this->building->id}/stop-distances", [
+            'stop_id' => $this->stop->id, 'walking_distance_m' => 1,
+        ])->assertForbidden();
+
+        $this->assertSame(0, StopDistance::count());
+    }
 }

@@ -24,8 +24,13 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     // Stops are added from their route: /routes/{route}/stops/create, then /stops/{stop}/edit.
     Route::resource('routes.stops', StopController::class)->shallow()->except(['index', 'show']);
 
-    // Walking distances are added from their stop: /stops/{stop}/stop-distances/create.
+    // Walking distances are added from their stop: /stops/{stop}/stop-distances/create,
+    // or from their building: /buildings/{building}/stop-distances/create.
     Route::resource('stops.stop-distances', StopDistanceController::class)->shallow()->except(['index', 'show']);
+    Route::get('buildings/{building}/stop-distances/create', [StopDistanceController::class, 'createForBuilding'])
+        ->name('buildings.stop-distances.create');
+    Route::post('buildings/{building}/stop-distances', [StopDistanceController::class, 'storeForBuilding'])
+        ->name('buildings.stop-distances.store');
 });
 
 // Public, read-only: anyone (guests included) can browse.

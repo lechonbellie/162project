@@ -1,6 +1,6 @@
-{{-- Shared fields for the create and edit stop forms. Pass $stop (or null) and $defaultOrder. --}}
+{{-- Shared fields for the create and edit stop forms. Pass $stop (or null), $defaultOrder, $maxOrder and $buildings. --}}
 <p class="rounded-md bg-gray-50 dark:bg-gray-900/50 px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-    {{ __('A stop is where riders get on and off, such as a waiting shed or a curbside drop-off. It is not a building. After saving, you can link the buildings within walking distance of this stop.') }}
+    {{ __('A stop is where riders get on and off, such as a waiting shed or a curbside drop-off. It is not a building. Below, list the buildings riders can walk to from it.') }}
 </p>
 
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-4">
@@ -13,8 +13,9 @@
 
     <div>
         <x-input-label for="stop_order" :value="__('Order on route')" />
-        <x-text-input id="stop_order" name="stop_order" type="number" min="1" step="1" class="mt-1 block w-full"
-            :value="old('stop_order', $stop?->stop_order ?? $defaultOrder)" required />
+        <x-text-input id="stop_order" name="stop_order" type="number" min="1" :max="$maxOrder" step="1" class="mt-1 block w-full"
+            :value="old('stop_order', $stop?->stop_order ?? $defaultOrder)" required aria-describedby="stop_order_help" />
+        <p id="stop_order_help" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ __('1 to') }} {{ $maxOrder }}. {{ __('Other stops shift to make room.') }}</p>
         <x-input-error class="mt-2" :messages="$errors->get('stop_order')" />
     </div>
 </div>
@@ -41,3 +42,5 @@
         <x-input-error class="mt-2" :messages="$errors->get('longitude')" />
     </div>
 </div>
+
+@include('stops._walkable_buildings')
