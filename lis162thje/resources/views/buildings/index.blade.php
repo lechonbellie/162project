@@ -14,9 +14,23 @@
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+            <div class="p-6 bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                @include('partials.building-search', ['value' => $search])
+                @if ($search !== '')
+                    <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">
+                        {{ trans_choice(':count result|:count results', $buildings->count()) }} {{ __('for') }} “{{ $search }}”.
+                        <a href="{{ route('buildings.index') }}" class="underline hover:text-gray-900 dark:hover:text-gray-100">{{ __('Show all buildings') }}</a>
+                    </p>
+                @endif
+            </div>
+
             <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                @if ($buildings->isEmpty())
+                @if ($buildings->isEmpty() && $search !== '')
+                    <div class="p-6 text-gray-600 dark:text-gray-400">
+                        {{ __('No buildings match your search.') }}
+                    </div>
+                @elseif ($buildings->isEmpty())
                     <div class="p-6 text-gray-600 dark:text-gray-400">
                         {{ __('No buildings yet.') }}
                         @can('admin')
@@ -40,7 +54,9 @@
                             <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-900 dark:text-gray-100">
                                 @foreach ($buildings as $building)
                                     <tr>
-                                        <td class="px-6 py-4 font-medium">{{ $building->building_name }}</td>
+                                        <td class="px-6 py-4 font-medium">
+                                            <a href="{{ route('buildings.show', $building) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ $building->building_name }}</a>
+                                        </td>
                                         <td class="px-6 py-4">{{ $building->building_type ?: '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap tabular-nums">
                                             @if ($building->latitude !== null && $building->longitude !== null)

@@ -41,10 +41,14 @@
                                 @foreach ($routes as $route)
                                     <tr>
                                         <td class="px-6 py-4 font-medium">
-                                            <a href="{{ route('routes.show', $route) }}" class="hover:underline">{{ $route->route_name }}</a>
+                                            <a href="{{ route('routes.show', $route) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ $route->route_name }}</a>
                                         </td>
                                         <td class="px-6 py-4">{{ $route->route_type ?: '—' }}</td>
-                                        <td class="px-6 py-4 tabular-nums">{{ $route->stops->count() }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <a href="{{ route('routes.show', $route) }}#stops" class="text-indigo-600 dark:text-indigo-400 hover:underline tabular-nums">
+                                                {{ $route->stops->isEmpty() ? __('No stops yet') : trans_choice('View :count stop|View :count stops', $route->stops->count()) }}
+                                            </a>
+                                        </td>
                                         <td class="px-6 py-4 text-gray-600 dark:text-gray-400">{{ \Illuminate\Support\Str::limit($route->description, 80) ?: '—' }}</td>
                                         @can('admin')
                                         <td class="px-6 py-4 text-right whitespace-nowrap">

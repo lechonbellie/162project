@@ -16,7 +16,7 @@ class Route extends Model
     // A route has many stops
     public function stops()
     {
-        return $this->hasMany(Stop::class);
+        return $this->hasMany(Stop::class)->orderBy('stop_order')->orderBy('id');
     }
 
     // A route belongs to a user

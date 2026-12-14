@@ -38,13 +38,15 @@ class RouteController extends Controller
 
     public function show(Route $route)
     {
-        $route->load('stops');
+        $this->loadStopsWithNearbyBuildings($route);
 
         return view('routes.show', compact('route'));
     }
 
     public function edit(Route $route)
     {
+        $this->loadStopsWithNearbyBuildings($route);
+
         return view('routes.edit', compact('route'));
     }
 
@@ -64,9 +66,27 @@ class RouteController extends Controller
 
     public function destroy(Route $route)
     {
+        if ($route->stops()->exists()) {
+            return redirect()->route('routes.show', $route)
+                ->with('error', 'Delete this route\'s stops before deleting the route.');
+        }
+
         $route->delete();
 
         return redirect()->route('routes.index')
             ->with('success', 'Route deleted successfully.');
+    }
+
+    /**
+     * Each stop with the buildings you can walk to from it (stop_distances), nearest first.
+     */
+    private function loadStopsWithNearbyBuildings(Route $route): void
+    {
+        $route->load([
+            'stops.stopDistances' => fn ($query) => $query
+                ->whereHas('building')
+                ->with('building')
+                ->orderBy('walking_distance_m'),
+        ]);
     }
 }
